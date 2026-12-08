@@ -57,6 +57,40 @@ class TaskServiceTest {
     private static final Long PROYECTO = 1L;
 
     @Nested
+    @DisplayName("sinResponsable")
+    class SinResponsable {
+
+        @Test
+        void sinResponsable_filtraYOrdenaPorFechaConNulosAlFinal() throws TaskValidationException {
+            LocalDate enDiezDias = LocalDate.now().plusDays(10);
+            LocalDate enDosDias = LocalDate.now().plusDays(2);
+            when(repository.findAll()).thenReturn(List.of(
+                    new Task(1L, "Sin responsable en 10 días", "desc", TaskStatus.TODO, Priority.MED,
+                            PROYECTO, null, enDiezDias),
+                    new Task(2L, "Con responsable", "desc", TaskStatus.TODO, Priority.MED,
+                            PROYECTO, 5L, null),
+                    new Task(3L, "Sin fecha", "desc", TaskStatus.TODO, Priority.MED,
+                            PROYECTO, null, null),
+                    new Task(4L, "Sin responsable en 2 días", "desc", TaskStatus.TODO, Priority.MED,
+                            PROYECTO, null, enDosDias)));
+
+            List<Task> resultado = service.sinResponsable();
+            List<Long> ids = resultado.stream().map(Task::getId).toList();
+
+            assertEquals(List.of(4L, 1L, 3L), ids);
+        }
+
+        @Test
+        void sinResponsable_soloConTareasAsignadas_devuelveListaVacia() {
+            when(repository.findAll()).thenReturn(List.of(
+                    tarea(1L, "Asignada 1", 5L),
+                    tarea(2L, "Asignada 2", 6L)));
+
+            assertEquals(List.of(), service.sinResponsable());
+        }
+    }
+
+    @Nested
     @DisplayName("vencidas")
     class Vencidas {
 

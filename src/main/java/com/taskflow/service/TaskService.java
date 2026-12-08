@@ -9,6 +9,7 @@ import com.taskflow.model.Priority;
 import com.taskflow.model.Task;
 import com.taskflow.model.TaskStatus;
 import com.taskflow.repository.TaskRepository;
+import com.taskflow.service.ReportService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -108,6 +109,14 @@ public class TaskService {
     public List<Task> vencidas() {
         return repository.findAll().stream()
                 .filter(Task::estaVencida)
+                .sorted(TaskOrders.POR_FECHA)
+                .toList();
+    }
+
+    /** Lista las tareas sin responsable, ordenadas por fecha de vencimiento ascendente. */
+    public List<Task> sinResponsable() {
+        return repository.findAll().stream()
+                .filter(ReportService.SIN_ASIGNAR)
                 .sorted(TaskOrders.POR_FECHA)
                 .toList();
     }
