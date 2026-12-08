@@ -17,6 +17,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -53,6 +55,30 @@ class TaskServiceTest {
     private com.taskflow.service.TaskService service;
 
     private static final Long PROYECTO = 1L;
+
+    @Nested
+    @DisplayName("vencidas")
+    class Vencidas {
+
+        @Test
+        void vencidas_soloDevuelveNoDoneConFechaPasadaEnOrdenAscendente() throws TaskValidationException {
+            LocalDate ayer = LocalDate.now().minusDays(1);
+            LocalDate haceTresDias = LocalDate.now().minusDays(3);
+            when(repository.findAll()).thenReturn(List.of(
+                    new Task(1L, "Ayer", "desc", TaskStatus.IN_PROGRESS, Priority.MED,
+                            PROYECTO, 5L, ayer),
+                    new Task(2L, "Done", "desc", TaskStatus.DONE, Priority.MED,
+                            PROYECTO, 5L, haceTresDias),
+                    new Task(3L, "Sin fecha", "desc", TaskStatus.TODO, Priority.MED,
+                            PROYECTO, 5L, null),
+                    new Task(4L, "Hace tres días", "desc", TaskStatus.TODO, Priority.MED,
+                            PROYECTO, 5L, haceTresDias)));
+
+            List<Task> vencidas = service.vencidas();
+
+            assertEquals(List.of(4L, 1L), vencidas.stream().map(Task::getId).toList());
+        }
+    }
 
     @Nested
     @DisplayName("crear")
