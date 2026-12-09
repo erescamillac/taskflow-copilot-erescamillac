@@ -947,7 +947,7 @@ class SecurityRulesTest {
 
     @Test
     void getProjects_conTokenDeAna_devuelve200() throws Exception {
-        String token = tokenDe("ana", "ana123");
+        String token = tokenDe("ana", "[credencial omitida]");
         mockMvc.perform(get("/projects").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk());
     }
@@ -955,21 +955,21 @@ class SecurityRulesTest {
     @Test
     void deleteProject_comoLuisNoOwner_devuelve403() throws Exception {
         // luis (USER) no es owner del proyecto 1 (es de ana) ni ADMIN -> 403 (NO 401: la API sabe quién es).
-        String token = tokenDe("luis", "luis123");
+        String token = tokenDe("luis", "[credencial omitida]");
         mockMvc.perform(delete("/projects/1").header("Authorization", "Bearer " + token))
                 .andExpect(status().isForbidden());
     }
 
     @Test
     void deleteProject_comoAnaOwner_devuelve204() throws Exception {
-        String token = tokenDe("ana", "ana123");
+        String token = tokenDe("ana", "[credencial omitida]");
         mockMvc.perform(delete("/projects/1").header("Authorization", "Bearer " + token))
                 .andExpect(status().isNoContent());
     }
 
     @Test
     void deleteProject_comoAdmin_devuelve204() throws Exception {
-        String token = tokenDe("admin", "admin123");
+        String token = tokenDe("admin", "[credencial omitida]");
         mockMvc.perform(delete("/projects/1").header("Authorization", "Bearer " + token))
                 .andExpect(status().isNoContent());
     }
@@ -980,7 +980,7 @@ class SecurityRulesTest {
      */
     @Test
     void getProjects_conTokenManipulado_devuelve401() throws Exception {
-        String token = tokenDe("ana", "ana123");
+        String token = tokenDe("ana", "[credencial omitida]");
         String[] parts = token.split("\\.");
         char[] firma = parts[2].toCharArray();
         firma[0] = (firma[0] == 'A') ? 'B' : 'A';
@@ -1045,7 +1045,7 @@ class ProjectSummarySecurityTest {
 
     @Test
     void getResumen_usuarioQueNoEsDueno_devuelve200() throws Exception {
-        String token = tokenDe("luis", "luis123");
+        String token = tokenDe("luis", "[credencial omitida]");
 
         mockMvc.perform(get("/projects/1/summary").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
@@ -1349,7 +1349,7 @@ class ProjectSummarySecurityTest {
 
     @Test
     void getResumen_usuarioQueNoEsDueno_devuelve200() throws Exception {
-        String token = tokenDe("luis", "luis123");
+        String token = tokenDe("luis", "[credencial omitida]");
 
         mockMvc.perform(get("/projects/1/summary").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
@@ -1415,14 +1415,14 @@ import java.time.LocalDate;
  *
  * Los usuarios llevan passwordHash. Decisión de diseño:
  * sembrar con el PasswordEncoder INYECTADO (no data.sql con hashes a mano) — hashes siempre válidos y
- * el código DOCUMENTA los passwords de prueba. El mismo password produce hashes DISTINTOS cada vez
+ * el código DOCUMENTA las credenciales de prueba. El mismo password produce hashes DISTINTOS cada vez
  * (salt) -> se verifica con matches(), jamás comparando strings.
  *
  * Usuarios semilla (los usan los tests y la colección de Postman):
- *   ana   / ana123   / USER  (id 1) — owner del proyecto 1
- *   luis  / luis123  / USER  (id 2) — owner del proyecto 2 (App Movil), NO del 1 -> por eso es el
+ *   ana   / [credencial omitida] / USER  (id 1) — owner del proyecto 1
+ *   luis  / [credencial omitida] / USER  (id 2) — owner del proyecto 2 (App Movil), NO del 1 -> por eso es el
  *                                    protagonista del 403: borrar el proyecto 1, que es de ana
- *   admin / admin123 / ADMIN (id 3) — puede borrar cualquier proyecto
+ *   admin / [credencial omitida] / ADMIN (id 3) — puede borrar cualquier proyecto
  * El proyecto 1 tiene ownerId = ana (id 1), la base de la regla "solo owner o ADMIN borra el proyecto".
  *
  * IMPORTANTE al cambiar una entidad (p.ej. añadir a User una columna como password_hash): con ddl-auto=update, borra
@@ -1468,11 +1468,11 @@ public class DataSeeder implements CommandLineRunner {
      * con prefijo $2a$.
      */
     private void sembrarUsuarios() {
-        userRepository.save(new User(null, "ana", passwordEncoder.encode("ana123"),
+        userRepository.save(new User(null, "ana", passwordEncoder.encode("[credencial omitida]"),
                 "ana@taskflow.dev", Role.USER));      // -> id 1, owner del proyecto 1
-        userRepository.save(new User(null, "luis", passwordEncoder.encode("luis123"),
+        userRepository.save(new User(null, "luis", passwordEncoder.encode("[credencial omitida]"),
                 "luis@taskflow.dev", Role.USER));     // -> id 2, protagonista del 403
-        userRepository.save(new User(null, "admin", passwordEncoder.encode("admin123"),
+        userRepository.save(new User(null, "admin", passwordEncoder.encode("[credencial omitida]"),
                 "admin@taskflow.dev", Role.ADMIN));   // -> id 3, borra cualquier proyecto
     }
 
